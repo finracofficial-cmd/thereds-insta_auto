@@ -1,0 +1,77 @@
+name: Auto Post Schedule
+
+on:
+  schedule:
+    # Instagram Stories (JST = UTC+9)
+    - cron: "0 0 * * *"   # 09:00 JST
+    - cron: "0 5 * * *"   # 14:00 JST
+    - cron: "0 11 * * *"  # 20:00 JST
+    # Threads
+    - cron: "0 1 * * *"   # 10:00 JST
+    - cron: "0 10 * * *"  # 19:00 JST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "実行モード (story / threads / test)"
+        required: true
+        default: "test"
+        type: choice
+        options:
+          - story
+          - threads
+          - test
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Determine job type and run
+        env:
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          TZ: Asia/Tokyo
+        run: |
+          HOUR=$(TZ=Asia/Tokyo date +%H)
+          MODE="${{ github.event.inputs.mode }}"
+
+          if [ "$MODE" = "test" ] && [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python main.py --test
+          elif [ "$HOUR" = "09" ] || [ "$HOUR" = "14" ] || [ "$HOUR" = "20" ]; then
+            python -c "
+          from src.content.content_manager import get_next_story
+          from src.instagram.story_poster import post_story
+          item = get_next_story()
+          post_story(item['image_url'])
+          "
+          elif [ "$HOUR" = "10" ] || [ "$HOUR" = "19" ]; then
+            python -c "
+          from src.content.content_manager import get_next_threads_post
+          from src.threads.post_handler import post_threads
+          item = get_next_threads_post()
+          post_threads(item['text'], item.get('image_url'))
+          "
+          else
+            echo "このcronトリガーに対応する投稿タイプが不明です: HOUR=$HOUR"
+            exit 1
+          fi
+
+      - name: Commit index tracker updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add content/stories/index_tracker.json content/threads/index_tracker.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "chore: update content index trackers [skip ci]"
+          git push origin HEAD

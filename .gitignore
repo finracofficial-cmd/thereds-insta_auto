@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+logs/*.log
+content/stories/index_tracker.json
+content/threads/index_tracker.json
+venv/
+.venv/
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,26 @@
+[
+  {
+    "image_url": "https://example.com/stories/story_01.jpg",
+    "label": "morning_01"
+  },
+  {
+    "image_url": "https://example.com/stories/story_02.jpg",
+    "label": "afternoon_01"
+  },
+  {
+    "image_url": "https://example.com/stories/story_03.jpg",
+    "label": "evening_01"
+  },
+  {
+    "image_url": "https://example.com/stories/story_04.jpg",
+    "label": "morning_02"
+  },
+  {
+    "image_url": "https://example.com/stories/story_05.jpg",
+    "label": "afternoon_02"
+  },
+  {
+    "image_url": "https://example.com/stories/story_06.jpg",
+    "label": "evening_02"
+  }
+]

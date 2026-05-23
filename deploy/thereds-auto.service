@@ -1,0 +1,18 @@
+[Unit]
+Description=thereds Instagram/Threads Auto Poster
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/thereds-insta_auto
+EnvironmentFile=/home/ubuntu/thereds-insta_auto/.env
+ExecStart=/home/ubuntu/thereds-insta_auto/venv/bin/python main.py
+Restart=on-failure
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
